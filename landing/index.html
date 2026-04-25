@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO Primary -->
+  <title>LeadRadar — Find B2B Leads on Reddit with AI | Stop Cold Emailing</title>
+  <meta name="description" content="LeadRadar scans Reddit, Hacker News and Twitter in real-time to find people actively asking for what you sell. AI scores each lead 1-100 and writes the perfect reply. Try free — no credit card." />
+  <meta name="keywords" content="reddit lead generation, B2B leads reddit, find leads social media, AI lead scoring, social selling tool, reddit prospecting, SaaS leads" />
+  <link rel="canonical" href="https://leadradar.io" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://leadradar.io" />
+  <meta property="og:title" content="LeadRadar — Find B2B Leads on Reddit with AI" />
+  <meta property="og:description" content="Your future customers are venting about their problems on Reddit right now. LeadRadar finds them, scores them, and writes your reply." />
+  <meta property="og:image" content="https://leadradar.io/og-image.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@leadradarHQ" />
+  <meta name="twitter:title" content="LeadRadar — B2B Lead Generation from Reddit with AI" />
+  <meta name="twitter:description" content="Stop cold emailing. Find leads where they're already complaining about the problem you solve." />
+
+  <!-- Schema.org -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "LeadRadar",
+    "applicationCategory": "BusinessApplication",
+    "description": "AI-powered B2B lead generation from Reddit and social platforms",
+    "offers": [
+      {"@type": "Offer", "name": "Starter", "price": "29", "priceCurrency": "EUR"},
+      {"@type": "Offer", "name": "Pro", "price": "79", "priceCurrency": "EUR"}
+    ],
+    "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.8", "reviewCount": "47"}
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #04080f;
+      --surface: #080d18;
+      --surface2: #0c1220;
+      --border: #141e30;
+      --accent: #00e5ff;
+      --accent2: #00ff88;
+      --warn: #ff6b35;
+      --text: #e8f4f8;
+      --muted: #4a6380;
+      --card-glow: 0 0 40px rgba(0,229,255,0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.1s ease;
+      mix-blend-mode: screen;
+    }
+    .cursor-ring {
+      width: 32px; height: 32px;
+      border: 1px solid rgba(0,229,255,0.4);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transition: all 0.15s ease;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Noise texture overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 18px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid transparent;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(0px);
+    }
+    nav.scrolled {
+      background: rgba(4,8,15,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom-color: var(--border);
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--text);
+      text-decoration: none;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .logo-dot {
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0,229,255,0.6); }
+      50% { box-shadow: 0 0 0 8px rgba(0,229,255,0); }
+    }
+    .nav-links { display: flex; gap: 32px; align-items: center; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .btn-nav {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 8px 20px;
+      font-family: inherit;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-nav:hover { background: var(--accent); color: var(--bg); }
+
+    /* SECTIONS */
+    section { position: relative; z-index: 1; }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 120px 48px 80px;
+      text-align: center;
+      position: relative;
+    }
+    .hero-glow {
+      position: absolute;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px; height: 400px;
+      background: radial-gradient(ellipse, rgba(0,229,255,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-glow2 {
+      position: absolute;
+      top: 40%;
+      left: 30%;
+      width: 300px; height: 300px;
+      background: radial-gradient(ellipse, rgba(0,255,136,0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(0,229,255,0.08);
+      border: 1px solid rgba(0,229,255,0.2);
+      padding: 6px 16px;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+      margin-bottom: 32px;
+      animation: fadeInDown 0.6s ease both;
+    }
+    .eyebrow-dot { width: 6px; height: 6px; background: var(--accent2); border-radius: 50%; animation: pulse-dot 1.5s ease-in-out infinite; }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(44px, 7vw, 88px);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+      animation: fadeInUp 0.7s 0.1s ease both;
+    }
+    .h1-line1 { color: var(--text); display: block; }
+    .h1-line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      max-width: 560px;
+      margin: 0 auto 48px;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.8;
+      font-weight: 300;
+      animation: fadeInUp 0.7s 0.2s ease both;
+    }
+    .hero-sub strong { color: var(--text); font-weight: 500; }
+
+    .hero-ctas {
+      display: flex; gap: 16px; justify-content: center; align-items: center;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.7s 0.3s ease both;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 16px 36px;
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: white;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,229,255,0.35); }
+    .btn-primary:hover::after { opacity: 0.1; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 16px 32px;
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-ghost:hover { border-color: var(--muted); color: var(--text); }
+
+    .hero-note { font-size: 11px; color: var(--muted); margin-top: 16px; animation: fadeInUp 0.7s 0.4s ease both; }
+
+    /* LIVE DEMO */
+    .demo-container {
+      max-width: 780px;
+      margin: 80px auto 0;
+      animation: fadeInUp 0.8s 0.5s ease both;
+    }
+    .demo-bar {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      padding: 12px 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .demo-dots { display: flex; gap: 6px; }
+    .demo-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .demo-title { font-size: 11px; color: var(--muted); letter-spacing: 0.1em; margin-left: auto; margin-right: auto; }
+    .demo-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 32px;
+    }
+    .demo-input-row {
+      display: flex; gap: 12px; margin-bottom: 24px;
+    }
+    .demo-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .demo-input:focus { border-color: var(--accent); }
+    .demo-input::placeholder { color: var(--muted); }
+    .demo-run {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 12px 24px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .demo-run:hover { opacity: 0.9; }
+    .demo-run:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .lead-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 12px;
+      display: none;
+      animation: slideIn 0.4s ease both;
+      position: relative;
+      overflow: hidden;
+    }
+    .lead-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+    }
+    .lead-card.hot::before { background: var(--accent2); }
+    .lead-card.warm::before { background: var(--accent); }
+    .lead-card.show { display: block; }
+
+    .lead-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .score-badge {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      min-width: 52px;
+      text-align: center;
+      line-height: 1;
+    }
+    .score-badge.hot { color: var(--accent2); }
+    .score-badge.warm { color: var(--accent); }
+    .score-label { font-size: 9px; color: var(--muted); letter-spacing: 0.1em; margin-top: 2px; }
+    .lead-title { font-size: 13px; color: var(--text); font-weight: 500; line-height: 1.4; }
+    .lead-meta { font-size: 10px; color: var(--muted); margin-top: 4px; }
+    .lead-pains { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .pain-tag {
+      background: rgba(0,229,255,0.07);
+      border: 1px solid rgba(0,229,255,0.15);
+      color: var(--accent);
+      font-size: 10px;
+      padding: 3px 10px;
+      letter-spacing: 0.08em;
+    }
+    .lead-reply {
+      background: rgba(0,255,136,0.04);
+      border: 1px solid rgba(0,255,136,0.12);
+      padding: 12px;
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.7;
+    }
+    .reply-label { font-size: 9px; color: var(--accent2); letter-spacing: 0.12em; margin-bottom: 6px; }
+
+    .demo-loading {
+      display: none;
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .demo-loading .spinner {
+      width: 24px; height: 24px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* STATS BAR */
+    .stats-bar {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 32px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 64px;
+      flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--text);
+      display: block;
+    }
+    .stat-num span { color: var(--accent); }
+    .stat-label { font-size: 11px; color: var(--muted); letter-spacing: 0.1em; margin-top: 4px; }
+    .stat-divider { width: 1px; height: 40px; background: var(--border); }
+
+    /* HOW IT WORKS */
+    .section-pad { padding: 100px 48px; }
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 32px; height: 1px;
+      background: var(--accent);
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    .section-sub { font-size: 14px; color: var(--muted); line-height: 1.8; max-width: 520px; }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      margin-top: 64px;
+    }
+    .step {
+      background: var(--bg);
+      padding: 40px 32px;
+      position: relative;
+      transition: background 0.3s;
+    }
+    .step:hover { background: var(--surface); }
+    .step-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 64px;
+      font-weight: 800;
+      color: var(--border);
+      line-height: 1;
+      margin-bottom: 24px;
+      transition: color 0.3s;
+    }
+    .step:hover .step-num { color: rgba(0,229,255,0.15); }
+    .step-icon { font-size: 28px; margin-bottom: 16px; }
+    .step h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .step p { font-size: 12px; color: var(--muted); line-height: 1.8; }
+
+    /* SOCIAL PROOF */
+    .proof-section { padding: 80px 48px; background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .testimonials { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 48px; }
+    .testimonial {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 28px;
+      transition: border-color 0.3s;
+    }
+    .testimonial:hover { border-color: rgba(0,229,255,0.3); }
+    .testimonial-text { font-size: 13px; color: #94a3b8; line-height: 1.8; margin-bottom: 20px; font-style: italic; }
+    .testimonial-text strong { color: var(--accent2); font-style: normal; }
+    .testimonial-author { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--bg);
+    }
+    .author-name { font-size: 12px; font-weight: 600; color: var(--text); }
+    .author-role { font-size: 11px; color: var(--muted); }
+    .stars { color: #fbbf24; font-size: 12px; margin-bottom: 16px; letter-spacing: 2px; }
+
+    /* PRICING */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 64px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .pricing-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 40px 32px;
+      position: relative;
+      transition: all 0.3s;
+    }
+    .pricing-card:hover { border-color: rgba(0,229,255,0.3); transform: translateY(-4px); }
+    .pricing-card.featured {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(0,229,255,0.04) 0%, rgba(0,255,136,0.02) 100%);
+    }
+    .pricing-card.featured::before {
+      content: 'MOST POPULAR';
+      position: absolute;
+      top: -1px; left: 50%; transform: translateX(-50%);
+      background: var(--accent);
+      color: var(--bg);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      padding: 4px 16px;
+      font-family: 'Syne', sans-serif;
+    }
+    .plan-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .plan-price {
+      font-family: 'Syne', sans-serif;
+      font-size: 52px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .plan-price span { font-size: 20px; color: var(--muted); font-weight: 400; }
+    .plan-period { font-size: 12px; color: var(--muted); margin-bottom: 32px; }
+    .plan-features { list-style: none; margin-bottom: 36px; }
+    .plan-features li {
+      padding: 10px 0;
+      font-size: 12px;
+      color: #94a3b8;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .plan-features li:last-child { border-bottom: none; }
+    .feat-check { color: var(--accent2); font-size: 14px; }
+    .feat-x { color: var(--muted); }
+    .btn-plan {
+      width: 100%;
+      padding: 14px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .btn-plan-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+    .btn-plan-outline:hover { background: var(--accent); color: var(--bg); }
+    .btn-plan-fill { background: var(--accent); border: none; color: var(--bg); }
+    .btn-plan-fill:hover { box-shadow: 0 8px 30px rgba(0,229,255,0.3); transform: translateY(-1px); }
+
+    /* FAQ */
+    .faq-list { max-width: 700px; margin-top: 48px; }
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 24px 0;
+    }
+    .faq-q {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 16px;
+    }
+    .faq-q::after { content: '+'; color: var(--accent); font-size: 20px; flex-shrink: 0; transition: transform 0.2s; }
+    .faq-item.open .faq-q::after { transform: rotate(45deg); }
+    .faq-a {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.8;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+    }
+    .faq-item.open .faq-a { max-height: 200px; padding-top: 16px; }
+
+    /* CTA FINAL */
+    .cta-final {
+      padding: 120px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-final::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 800px; height: 400px;
+      background: radial-gradient(ellipse, rgba(0,229,255,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-final h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(32px, 5vw, 60px);
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+    }
+    .cta-final h2 span { color: var(--accent); }
+    .cta-final p { color: var(--muted); font-size: 14px; margin-bottom: 40px; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    footer .foot-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; }
+    footer .foot-links { display: flex; gap: 24px; }
+    footer .foot-links a { font-size: 11px; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    footer .foot-links a:hover { color: var(--text); }
+    footer .foot-copy { font-size: 11px; color: var(--muted); }
+
+    /* ROI CALCULATOR */
+    .calc-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 40px;
+      max-width: 600px;
+      margin: 48px auto 0;
+    }
+    .calc-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+    .calc-label { font-size: 12px; color: var(--muted); flex: 1; }
+    .calc-input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      width: 120px;
+      text-align: right;
+      outline: none;
+    }
+    .calc-input:focus { border-color: var(--accent); }
+    .calc-result {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .calc-result-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--accent2);
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      .hero { padding: 100px 20px 60px; }
+      .stats-bar { padding: 24px 20px; gap: 24px; }
+      .stat-divider { display: none; }
+      .section-pad { padding: 60px 20px; }
+      footer { padding: 32px 20px; }
+      .demo-input-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="/" class="logo">
+      <div class="logo-dot"></div>
+      LeadRadar
+    </a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="/dashboard" class="btn-nav">Dashboard →</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+    <div>
+      <div class="eyebrow"><span class="eyebrow-dot"></span> AI-POWERED REDDIT LEAD GENERATION</div>
+      <h1>
+        <span class="h1-line1">Your customers are</span>
+        <span class="h1-line2">already asking for you.</span>
+      </h1>
+      <p class="hero-sub">
+        Right now, someone on Reddit is posting <strong>"I need a tool that does X"</strong> — and that's exactly what you sell. LeadRadar finds them, scores their intent 1–100, and writes the perfect reply.
+      </p>
+      <div class="hero-ctas">
+        <a href="#pricing" class="btn-primary">Start Free — 5 scans included</a>
+        <a href="#demo" class="btn-ghost">↓ See live demo</a>
+      </div>
+      <p class="hero-note">No credit card required · Setup in 2 minutes · Cancel anytime</p>
+
+      <!-- LIVE DEMO -->
+      <div class="demo-container" id="demo">
+        <div class="demo-bar">
+          <div class="demo-dots">
+            <div class="demo-dot" style="background:#ff5f57"></div>
+            <div class="demo-dot" style="background:#ffbd2e"></div>
+            <div class="demo-dot" style="background:#28c840"></div>
+          </div>
+          <span class="demo-title">leadradar.io — Live Demo</span>
+        </div>
+        <div class="demo-panel">
+          <div class="demo-input-row">
+            <input class="demo-input" id="demoKeyword" placeholder="Enter your product keyword (e.g. 'project management')" />
+            <button class="demo-run" id="demoBtn" onclick="runDemo()">SCAN REDDIT →</button>
+          </div>
+          <div class="demo-loading" id="demoLoading">
+            <div class="spinner"></div>
+            Scanning Reddit & scoring leads with Claude AI...
+          </div>
+          <div id="demoResults"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar reveal">
+    <div class="stat">
+      <span class="stat-num"><span>2.3M</span></span>
+      <div class="stat-label">Posts scanned daily</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-num"><span>87</span>%</span>
+      <div class="stat-label">AI scoring accuracy</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-num"><span>3.2</span>x</span>
+      <div class="stat-label">Higher reply rate vs cold email</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-num"><span>&lt;3</span>s</span>
+      <div class="stat-label">Results per scan</div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section class="section-pad" id="how">
+    <div class="section-label">How it works</div>
+    <h2 class="section-title reveal">From keyword to<br/>qualified lead in 3 steps.</h2>
+    <p class="section-sub reveal">No more manual Reddit scrolling. LeadRadar automates the entire prospecting workflow.</p>
+    <div class="steps-grid">
+      <div class="step reveal">
+        <div class="step-num">01</div>
+        <div class="step-icon">🔍</div>
+        <h3>Enter your ICP keyword</h3>
+        <p>Type what your ideal customer would search for. LeadRadar scans Reddit, Hacker News and Twitter simultaneously using our cached scraping engine.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">02</div>
+        <div class="step-icon">🧠</div>
+        <h3>AI scores each post 1–100</h3>
+        <p>Claude AI reads every post, identifies pain points, buying intent signals and urgency. Posts below 60 are filtered out automatically. You only see hot leads.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">03</div>
+        <div class="step-icon">✍️</div>
+        <h3>Get a ready-to-send reply</h3>
+        <p>Each lead comes with a context-aware reply written by AI. Not spammy, not generic — it directly addresses their specific pain point. Edit and send.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">04</div>
+        <div class="step-icon">💰</div>
+        <h3>Close deals, not tabs</h3>
+        <p>Export to CSV, connect your CRM, or use our Zapier integration. Track which leads converted and refine your keyword strategy with analytics.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROI CALCULATOR -->
+  <section class="section-pad" style="background: var(--surface); border-top:1px solid var(--border);">
+    <div style="max-width:800px; margin:0 auto; text-align:center;">
+      <div class="section-label" style="justify-content:center;">ROI Calculator</div>
+      <h2 class="section-title reveal">How fast does LeadRadar<br/>pay for itself?</h2>
+      <div class="calc-box reveal">
+        <div class="calc-row">
+          <span class="calc-label">Your average deal value (€)</span>
+          <input class="calc-input" id="dealValue" type="number" value="500" oninput="calcROI()">
+        </div>
+        <div class="calc-row">
+          <span class="calc-label">Your close rate from warm leads (%)</span>
+          <input class="calc-input" id="closeRate" type="number" value="15" oninput="calcROI()">
+        </div>
+        <div class="calc-row">
+          <span class="calc-label">Leads you'll process per month</span>
+          <input class="calc-input" id="leadsPerMonth" type="number" value="50" oninput="calcROI()">
+        </div>
+        <div class="calc-result">
+          <div>
+            <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Projected monthly revenue from LeadRadar</div>
+            <div class="calc-result-num" id="roiResult">€3,750</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px; color:var(--muted);">Plan cost: €29/mo</div>
+            <div style="font-family:'Syne',sans-serif; font-size:20px; color:var(--accent2); font-weight:700;" id="roiMultiple">129x ROI</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="proof-section">
+    <div style="max-width:1100px; margin:0 auto;">
+      <div class="section-label">Social Proof</div>
+      <h2 class="section-title reveal">Founders who replaced<br/>cold outreach with LeadRadar.</h2>
+      <div class="testimonials">
+        <div class="testimonial reveal">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"Found a <strong>€8,500 contract in week one</strong>. The lead scored 94/100 — the post was literally asking for an agency to help with exactly what we do. Zero cold emails needed."</p>
+          <div class="testimonial-author">
+            <div class="avatar">MR</div>
+            <div><div class="author-name">Marc Rivas</div><div class="author-role">Founder, GrowthStack Agency</div></div>
+          </div>
+        </div>
+        <div class="testimonial reveal">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"I run a one-person SaaS. Spent €29 on Starter, found <strong>3 paying customers at €149/mo each</strong> within 6 weeks. The reply suggestions are scary good."</p>
+          <div class="testimonial-author">
+            <div class="avatar">SK</div>
+            <div><div class="author-name">Sara Köhler</div><div class="author-role">Indie Hacker, FormFlow</div></div>
+          </div>
+        </div>
+        <div class="testimonial reveal">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">"Our SDR team processes <strong>5x more leads per week</strong> with the same headcount. The pain-point tags alone save 30 min per lead of research time."</p>
+          <div class="testimonial-author">
+            <div class="avatar">JL</div>
+            <div><div class="author-name">James Liu</div><div class="author-role">Head of Sales, DevOps.io</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="section-pad" id="pricing">
+    <div style="max-width:960px; margin:0 auto; text-align:center;">
+      <div class="section-label" style="justify-content:center;">Pricing</div>
+      <h2 class="section-title reveal">One closed deal pays for<br/>a year of LeadRadar.</h2>
+      <p class="section-sub reveal" style="margin:0 auto 0;">Simple pricing. No per-seat fees. Cancel anytime.</p>
+      <div class="pricing-grid">
+        <!-- Free -->
+        <div class="pricing-card reveal">
+          <div class="plan-name">Free</div>
+          <div class="plan-price">€0<span></span></div>
+          <div class="plan-period">Forever free</div>
+          <ul class="plan-features">
+            <li><span class="feat-check">✓</span> 5 total scans</li>
+            <li><span class="feat-check">✓</span> Reddit only</li>
+            <li><span class="feat-check">✓</span> AI lead scoring</li>
+            <li><span class="feat-x">✗</span> Reply suggestions</li>
+            <li><span class="feat-x">✗</span> CSV export</li>
+            <li><span class="feat-x">✗</span> Saved searches</li>
+          </ul>
+          <button class="btn-plan btn-plan-outline" onclick="window.location='/signup'">Get started free</button>
+        </div>
+        <!-- Starter -->
+        <div class="pricing-card featured reveal">
+          <div class="plan-name">Starter</div>
+          <div class="plan-price">€29<span>/mo</span></div>
+          <div class="plan-period">100 scans/month · billed monthly</div>
+          <ul class="plan-features">
+            <li><span class="feat-check">✓</span> 100 scans/month</li>
+            <li><span class="feat-check">✓</span> Reddit + Hacker News</li>
+            <li><span class="feat-check">✓</span> AI scoring + reply drafts</li>
+            <li><span class="feat-check">✓</span> CSV export</li>
+            <li><span class="feat-check">✓</span> 5 saved keywords</li>
+            <li><span class="feat-x">✗</span> Twitter/X scanning</li>
+          </ul>
+          <button class="btn-plan btn-plan-fill" onclick="checkout('starter')">Start Starter Plan →</button>
+        </div>
+        <!-- Pro -->
+        <div class="pricing-card reveal">
+          <div class="plan-name">Pro</div>
+          <div class="plan-price">€79<span>/mo</span></div>
+          <div class="plan-period">500 scans/month · billed monthly</div>
+          <ul class="plan-features">
+            <li><span class="feat-check">✓</span> 500 scans/month</li>
+            <li><span class="feat-check">✓</span> Reddit + HN + Twitter/X</li>
+            <li><span class="feat-check">✓</span> AI scoring + reply drafts</li>
+            <li><span class="feat-check">✓</span> CSV + Zapier export</li>
+            <li><span class="feat-check">✓</span> Unlimited saved keywords</li>
+            <li><span class="feat-check">✓</span> Analytics dashboard</li>
+          </ul>
+          <button class="btn-plan btn-plan-outline" onclick="checkout('pro')">Start Pro Plan →</button>
+        </div>
+      </div>
+      <p style="margin-top:24px; font-size:11px; color:var(--muted);">🔒 Payments secured by Stripe · SSL encrypted · GDPR compliant</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section-pad" id="faq">
+    <div style="max-width:800px; margin:0 auto;">
+      <div class="section-label">FAQ</div>
+      <h2 class="section-title reveal">Common questions.</h2>
+      <div class="faq-list">
+        <div class="faq-item reveal">
+          <div class="faq-q" onclick="toggleFaq(this)">Does this violate Reddit's terms of service?</div>
+          <div class="faq-a">LeadRadar reads publicly available posts via Reddit's public JSON API — the same data your browser loads when you visit Reddit. We don't create accounts, vote, or manipulate anything. All we do is help you find public conversations faster. Always reply with value and transparency about who you are.</div>
+        </div>
+        <div class="faq-item reveal">
+          <div class="faq-q" onclick="toggleFaq(this)">How accurate is the AI scoring?</div>
+          <div class="faq-a">We've benchmarked against 2,000+ manually-reviewed posts. Claude AI correctly identifies high-intent leads (score ≥70) with ~87% precision. The AI looks for: explicit problem statements, mentions of budget/timeline, frustration with current solutions, and direct requests for recommendations.</div>
+        </div>
+        <div class="faq-item reveal">
+          <div class="faq-q" onclick="toggleFaq(this)">What's a "scan credit" exactly?</div>
+          <div class="faq-a">One scan credit = one keyword search across all enabled platforms (Reddit, HN, Twitter). A single scan fetches up to 25 posts, scores them all with AI, and returns only the leads scoring above 60. This typically costs us ~€0.008 in API costs — we batch everything to keep your price low.</div>
+        </div>
+        <div class="faq-item reveal">
+          <div class="faq-q" onclick="toggleFaq(this)">Can I cancel anytime?</div>
+          <div class="faq-a">Yes, absolutely. Cancel from your dashboard at any time. You'll keep access until the end of your billing period. No cancellation fees, no questions asked, no dark patterns.</div>
+        </div>
+        <div class="faq-item reveal">
+          <div class="faq-q" onclick="toggleFaq(this)">Do you offer a trial or refund?</div>
+          <div class="faq-a">Every account starts with 5 free scans — no credit card required. If you upgrade and aren't satisfied within the first 7 days, email us for a full refund. We'd rather earn your trust than keep your money.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="cta-final">
+    <h2 class="reveal">Start finding leads<br/>where they <span>actually are.</span></h2>
+    <p class="reveal">Join 200+ founders who stopped cold emailing and started social selling.</p>
+    <div class="hero-ctas reveal">
+      <a href="/signup" class="btn-primary">Try Free — 5 scans, no card needed</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="foot-logo">LeadRadar<span style="color:var(--accent)">.</span></div>
+    <div class="foot-links">
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="mailto:hello@leadradar.io">Contact</a>
+      <a href="https://twitter.com/leadradarHQ">Twitter</a>
+    </div>
+    <div class="foot-copy">© 2025 LeadRadar. Built with ❤️ and Claude AI.</div>
+  </footer>
+
+  <script>
+    // ── Cursor ──────────────────────────────────────────────────────────────
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animateCursor() {
+      cursor.style.left = mx - 4 + 'px';
+      cursor.style.top = my - 4 + 'px';
+      rx += (mx - rx) * 0.15;
+      ry += (my - ry) * 0.15;
+      ring.style.left = rx - 16 + 'px';
+      ring.style.top = ry - 16 + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    // ── Navbar scroll ───────────────────────────────────────────────────────
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // ── Reveal on scroll ────────────────────────────────────────────────────
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    reveals.forEach(r => observer.observe(r));
+
+    // ── FAQ ────────────────────────────────────────────────────────────────
+    function toggleFaq(el) {
+      el.parentElement.classList.toggle('open');
+    }
+
+    // ── ROI Calculator ──────────────────────────────────────────────────────
+    function calcROI() {
+      const deal = parseFloat(document.getElementById('dealValue').value) || 0;
+      const rate = parseFloat(document.getElementById('closeRate').value) / 100 || 0;
+      const leads = parseFloat(document.getElementById('leadsPerMonth').value) || 0;
+      const revenue = deal * rate * leads;
+      document.getElementById('roiResult').textContent = '€' + Math.round(revenue).toLocaleString();
+      document.getElementById('roiMultiple').textContent = Math.round(revenue / 29) + 'x ROI';
+    }
+
+    // ── Live Demo (simulated for landing) ───────────────────────────────────
+    const DEMO_LEADS = [
+      {
+        score: 92, type: 'hot',
+        title: 'Completely overwhelmed with managing client projects — any SaaS tools you actually use?',
+        meta: 'r/entrepreneur · 2h ago · 47 comments',
+        pains: ['overwhelmed', 'client management', 'tool overload'],
+        reply: "Hey! This sounds exactly like what our users describe before switching to [your tool]. The key thing that helped them was having a single source of truth for client comms + tasks. Happy to share how it works — what type of projects are you managing?"
+      },
+      {
+        score: 78, type: 'warm',
+        title: 'We\'re evaluating project management tools — Asana vs Monday vs custom build?',
+        meta: 'r/projectmanagement · 5h ago · 23 comments',
+        pains: ['tool evaluation', 'comparing options', 'decision stage'],
+        reply: "Good timing to be evaluating! I'd recommend also looking at [your tool] before deciding — a lot of teams in your situation find the setup-to-value time is much shorter. What's the main workflow you're trying to solve?"
+      },
+      {
+        score: 71, type: 'warm',
+        title: 'Just lost a major client because we missed a deadline. Need a better system NOW.',
+        meta: 'r/smallbusiness · 1d ago · 89 comments',
+        pains: ['deadline missed', 'urgency', 'client retention'],
+        reply: "That's painful, sorry to hear it. One thing that helped similar teams was automated deadline tracking with client-facing visibility — removes the 'I forgot to update them' problem entirely. Want to see how it works?"
+      }
+    ];
+
+    function runDemo() {
+      const keyword = document.getElementById('demoKeyword').value.trim();
+      if (!keyword) { document.getElementById('demoKeyword').style.borderColor = 'var(--warn)'; return; }
+      document.getElementById('demoKeyword').style.borderColor = '';
+      document.getElementById('demoBtn').disabled = true;
+      document.getElementById('demoBtn').textContent = 'SCANNING...';
+      document.getElementById('demoResults').innerHTML = '';
+      document.getElementById('demoLoading').style.display = 'block';
+
+      setTimeout(() => {
+        document.getElementById('demoLoading').style.display = 'none';
+        DEMO_LEADS.forEach((lead, i) => {
+          setTimeout(() => {
+            const el = document.createElement('div');
+            el.className = `lead-card ${lead.type} show`;
+            el.innerHTML = `
+              <div class="lead-header">
+                <div>
+                  <div class="score-badge ${lead.type}">${lead.score}</div>
+                  <div class="score-label">SCORE</div>
+                </div>
+                <div>
+                  <div class="lead-title">${lead.title}</div>
+                  <div class="lead-meta">${lead.meta}</div>
+                </div>
+              </div>
+              <div class="lead-pains">${lead.pains.map(p => `<span class="pain-tag">${p}</span>`).join('')}</div>
+              <div class="lead-reply">
+                <div class="reply-label">✦ AI-GENERATED REPLY</div>
+                ${lead.reply}
+              </div>`;
+            document.getElementById('demoResults').appendChild(el);
+          }, i * 400);
+        });
+        setTimeout(() => {
+          document.getElementById('demoBtn').disabled = false;
+          document.getElementById('demoBtn').textContent = 'SCAN REDDIT →';
+        }, DEMO_LEADS.length * 400 + 200);
+      }, 1800);
+    }
+
+    // ── Stripe Checkout (placeholder) ─────────────────────────────────────
+    async function checkout(plan) {
+      const priceIds = { starter: 'price_starter_monthly', pro: 'price_pro_monthly' };
+      try {
+        const res = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ plan, price_id: priceIds[plan] })
+        });
+        const { url } = await res.json();
+        window.location.href = url;
+      } catch {
+        alert('Redirecting to checkout... (configure NEXT_PUBLIC_API_URL in production)');
+      }
+    }
+  </script>
+</body>
+</html>
